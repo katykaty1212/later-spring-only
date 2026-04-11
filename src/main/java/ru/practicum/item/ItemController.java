@@ -1,0 +1,50 @@
+package ru.practicum.item;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.*;
+import ru.practicum.user.UserService;
+
+import java.util.List;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/items")
+public class ItemController {
+    private final ItemService itemService;
+
+
+    @GetMapping
+    public List<ItemResponseDto> findAllItemsByUser(@RequestHeader("X-Sharer-User-Id") Long ownerId) {
+        return itemService.findAllItemsByUser(ownerId);
+    }
+
+    @GetMapping("/{itemId}")
+    public ItemResponseDto findItemBiId(@PathVariable Long itemId) {
+        return itemService.findItemById(itemId);
+    }
+
+    @PostMapping
+    public ItemResponseDto createNewItem(@RequestBody ItemRequestDto dto,
+                                         @RequestHeader("X-Sharer-User-Id") Long ownerId) {
+
+        return itemService.createItem(dto, ownerId);
+    }
+
+    @PatchMapping("/{itemId}")
+    public ItemResponseDto updateItem(@RequestBody ItemRequestDto dto,
+                                      @PathVariable Long itemId,
+                                      @RequestHeader("X-Sharer-User-Id") Long ownerId) {
+        return itemService.updateItem(dto, itemId, ownerId);
+    }
+
+    @DeleteMapping("/{itemId}")
+    public void deleteItem(@PathVariable Long itemId,
+                           @RequestHeader("X-Sharer-User-Id") Long ownerId) {
+        itemService.deleteItem(itemId, ownerId);
+    }
+
+    @GetMapping("/search")
+    public List<ItemResponseDto> searchItems(@RequestParam String text) {
+        return itemService.searchItems(text);
+    }
+}

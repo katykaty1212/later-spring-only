@@ -2,10 +2,11 @@ package userTest;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ru.practicum.user.User;
-import ru.practicum.user.UserDto;
-import ru.practicum.user.UserMapper;
-import ru.practicum.user.UserRepositoryImpl;
+import org.mapstruct.factory.Mappers;
+import ru.practicum.user.mapper.UserMapperMapstruct;
+import ru.practicum.user.model.User;
+import ru.practicum.user.model.UserDto;
+import ru.practicum.user.repository.UserRepositoryImpl;
 
 import java.util.Optional;
 
@@ -14,12 +15,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class UserRepositoryImplTest {
     UserRepositoryImpl userRepository = new UserRepositoryImpl();
-
+    UserMapperMapstruct userMapperMapstruct;
     User user;
     User user1;
 
     @BeforeEach
     void setUp() {
+        userMapperMapstruct = Mappers.getMapper(UserMapperMapstruct.class);
+
         user = new User();
         user.setName("Вася");
         user.setEmail("vasya@ya.ru");
@@ -51,7 +54,7 @@ public class UserRepositoryImplTest {
         dto.setEmail("vovan@ya.ru");
 
         User existingUser = userRepository.findById(user.getId()).get();
-        UserMapper.updateUserFromDto(existingUser, dto);
+        userMapperMapstruct.updateUserFromDto(dto, existingUser);
         userRepository.save(existingUser);
 
         assertEquals(2, userRepository.findAll().size());

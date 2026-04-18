@@ -1,11 +1,16 @@
-package ru.practicum.item;
+package ru.practicum.item.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import ru.practicum.exception.AccessDeniedException;
 import ru.practicum.exception.NotFoundException;
-import ru.practicum.user.User;
-import ru.practicum.user.UserService;
+import ru.practicum.item.mapper.ItemMapperMapstruct;
+import ru.practicum.item.model.Item;
+import ru.practicum.item.model.ItemRequestDto;
+import ru.practicum.item.model.ItemResponseDto;
+import ru.practicum.item.repository.ItemRepository;
+import ru.practicum.user.model.User;
+import ru.practicum.user.service.UserService;
 
 import java.util.List;
 
@@ -14,26 +19,27 @@ import java.util.List;
 public class ItemServiceImpl implements ItemService {
     private final ItemRepository itemRepository;
     private final UserService userService;
+    private final ItemMapperMapstruct itemMapperMapstruct;
 
     @Override
     public List<ItemResponseDto> findAllItemsByUser(Long ownerId) {
         return itemRepository.findAllItemsByUser(ownerId).stream()
-                .map(ItemMapper::mapToDto)
+                .map(itemMapperMapstruct::mapToDto)
                 .toList();
     }
 
     @Override
     public ItemResponseDto findItemById(Long itemId) {
-        return itemRepository.findById(itemId).map(ItemMapper::mapToDto)
+        return itemRepository.findById(itemId).map(itemMapperMapstruct::mapToDto)
                 .orElseThrow(() -> new NotFoundException("Вещь с ID" + itemId + "не найдена."));
     }
 
     @Override
     public ItemResponseDto createItem(ItemRequestDto dto, Long ownerId) {
         User owner = userService.findUserEntityById(ownerId);
-        Item item = ItemMapper.mapToItem(dto, owner);
+        Item item = itemMapperMapstruct.mapToItem(dto, owner);
         saveItem(item);
-        return ItemMapper.mapToDto(item);
+        return itemMapperMapstruct.mapToDto(item);
     }
 
     @Override
@@ -45,9 +51,9 @@ public class ItemServiceImpl implements ItemService {
             throw new AccessDeniedException("Редактировать можно только свои вещи");
         }
 
-        ItemMapper.updateItemFromDto(item, dto);
+        itemMapperMapstruct.updateItemFromDto(dto, item);
         saveItem(item);
-        return ItemMapper.mapToDto(item);
+        return itemMapperMapstruct.mapToDto(item);
     }
 
     @Override
@@ -65,7 +71,7 @@ public class ItemServiceImpl implements ItemService {
     @Override
     public List<ItemResponseDto> searchItems(String text) {
         return itemRepository.search(text).stream()
-                .map(ItemMapper::mapToDto)
+                .map(itemMapperMapstruct::mapToDto)
                 .toList();
     }
 

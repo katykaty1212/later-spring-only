@@ -1,8 +1,12 @@
-package ru.practicum.user;
+package ru.practicum.user.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import ru.practicum.exception.NotFoundException;
+import ru.practicum.user.mapper.UserMapperMapstruct;
+import ru.practicum.user.model.UserDto;
+import ru.practicum.user.model.User;
+import ru.practicum.user.repository.UserRepository;
 
 import java.util.List;
 
@@ -10,18 +14,19 @@ import java.util.List;
 @RequiredArgsConstructor
 class UserServiceImpl implements UserService {
     private final UserRepository repository;
+    private final UserMapperMapstruct userMapperMapstruct;
 
     @Override
     public List<UserDto> getAllUsers() {
         return repository.findAll().stream()
-                .map(UserMapper::mapToDto)
+                .map(userMapperMapstruct::mapToDto)
                 .toList();
     }
 
     @Override
     public UserDto getUserById(Long userId) {
         return repository.findById(userId)
-                .map(UserMapper::mapToDto)
+                .map(userMapperMapstruct::mapToDto)
                 .orElseThrow(() -> new NotFoundException("Пользователь с ID: " + userId + " не найден."));
     }
 
@@ -33,18 +38,18 @@ class UserServiceImpl implements UserService {
 
     @Override
     public UserDto createUser(UserDto dto) {
-        User user = UserMapper.mapToUser(dto);
+        User user = userMapperMapstruct.mapToUser(dto);
         User saved = saveUser(user);
-        return UserMapper.mapToDto(saved);
+        return userMapperMapstruct.mapToDto(saved);
     }
 
     @Override
     public UserDto updateUser(Long userId, UserDto dto) {
         User oldUser = repository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("Пользователь с ID: " + userId + " не найден."));
-        UserMapper.updateUserFromDto(oldUser, dto);
+        userMapperMapstruct.updateUserFromDto(dto, oldUser);
         User saved = saveUser(oldUser);
-        return UserMapper.mapToDto(saved);
+        return userMapperMapstruct.mapToDto(saved);
     }
 
     private User saveUser(User user) {

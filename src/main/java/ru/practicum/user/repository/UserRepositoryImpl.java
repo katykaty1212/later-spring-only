@@ -1,6 +1,7 @@
-package ru.practicum.user;
+package ru.practicum.user.repository;
 
 import org.springframework.stereotype.Repository;
+import ru.practicum.user.model.User;
 
 import java.util.*;
 

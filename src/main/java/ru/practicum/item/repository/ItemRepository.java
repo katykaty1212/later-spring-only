@@ -1,4 +1,6 @@
-package ru.practicum.item;
+package ru.practicum.item.repository;
+
+import ru.practicum.item.model.Item;
 
 import java.util.List;
 import java.util.Optional;

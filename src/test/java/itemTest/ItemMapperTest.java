@@ -2,11 +2,12 @@ package itemTest;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ru.practicum.item.Item;
-import ru.practicum.item.ItemMapper;
-import ru.practicum.item.ItemRequestDto;
-import ru.practicum.item.ItemResponseDto;
-import ru.practicum.user.User;
+import org.mapstruct.factory.Mappers;
+import ru.practicum.item.mapper.ItemMapperMapstruct;
+import ru.practicum.item.model.Item;
+import ru.practicum.item.model.ItemRequestDto;
+import ru.practicum.item.model.ItemResponseDto;
+import ru.practicum.user.model.User;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -15,9 +16,12 @@ public class ItemMapperTest {
     private User owner;
     private ItemRequestDto dto;
     private Item item;
+    private ItemMapperMapstruct itemMapperMapstruct;  // ← Поле
 
     @BeforeEach
     void setUp() {
+        itemMapperMapstruct = Mappers.getMapper(ItemMapperMapstruct.class);
+
         owner = new User();
         owner.setId(1L);
         owner.setName("Вася");
@@ -29,20 +33,19 @@ public class ItemMapperTest {
         dto.setAvailable(true);
 
         item = new Item();
-        item.setItemId(1L);
+        item.setId(1L);
         item.setName("Старая дрель");
         item.setDescription("Старое описание");
         item.setAvailable(false);
         item.setOwner(owner);
     }
 
-
     @Test
     void shouldCreateItemFromDtoAndOwner() {
-        Item item = ItemMapper.mapToItem(dto, owner);
+        Item item = itemMapperMapstruct.mapToItem(dto, owner);
 
         assertNotNull(item);
-        assertNull(item.getItemId());
+        assertNull(item.getId());
         assertEquals("Дрель", item.getName());
         assertEquals("Аккумуляторная, 12V", item.getDescription());
         assertTrue(item.getAvailable());
@@ -51,10 +54,10 @@ public class ItemMapperTest {
 
     @Test
     void shouldCreateDtoFromItem() {
-        ItemResponseDto dto = ItemMapper.mapToDto(item);
+        ItemResponseDto dto = itemMapperMapstruct.mapToDto(item);
 
         assertNotNull(dto);
-        assertEquals(1L, dto.getItemId());
+        assertEquals(1L, dto.getId());
         assertEquals("Старая дрель", dto.getName());
         assertEquals("Старое описание", dto.getDescription());
         assertFalse(dto.getAvailable());
@@ -62,10 +65,10 @@ public class ItemMapperTest {
     }
 
     @Test
-    void shouldUpdateItemFromDtoAndReturnDto() {
-        ItemMapper.updateItemFromDto(item, dto);
+    void shouldUpdateItemFromDto() {
+        itemMapperMapstruct.updateItemFromDto(dto, item);
 
-        assertEquals(1L, item.getItemId());
+        assertEquals(1L, item.getId());
         assertEquals("Дрель", item.getName());
         assertEquals("Аккумуляторная, 12V", item.getDescription());
         assertTrue(item.getAvailable());

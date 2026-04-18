@@ -1,4 +1,7 @@
-package ru.practicum.item;
+package ru.practicum.item.service;
+
+import ru.practicum.item.model.ItemRequestDto;
+import ru.practicum.item.model.ItemResponseDto;
 
 import java.util.List;
 

@@ -1,7 +1,10 @@
-package ru.practicum.user;
+package ru.practicum.user.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import ru.practicum.user.model.UserDto;
+import ru.practicum.user.service.UserService;
 
 import java.util.List;
 
@@ -22,12 +25,12 @@ public class UserController {
     }
 
     @PostMapping
-    public UserDto createNewUser(@RequestBody UserDto userDto) {
+    public UserDto createNewUser(@Validated(UserDto.OnCreate.class) @RequestBody UserDto userDto) {
         return userService.createUser(userDto);
     }
 
     @PatchMapping("/{userId}")
-    public UserDto updateUser(@PathVariable Long userId, @RequestBody UserDto dto) {
+    public UserDto updateUser(@Validated(UserDto.OnUpdate.class) @PathVariable Long userId, @RequestBody UserDto dto) {
         return userService.updateUser(userId, dto);
     }
 

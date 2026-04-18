@@ -1,6 +1,7 @@
-package ru.practicum.item;
+package ru.practicum.item.repository;
 
 import org.springframework.stereotype.Repository;
+import ru.practicum.item.model.Item;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -24,11 +25,11 @@ public class ItemRepositoryImpl implements ItemRepository {
 
     @Override
     public Item saveItem(Item item) {
-        if (item.getItemId() == null) {
-            item.setItemId(count++);
+        if (item.getId() == null) {
+            item.setId(count++);
         }
 
-        items.put(item.getItemId(), item);
+        items.put(item.getId(), item);
 
         return item;
     }

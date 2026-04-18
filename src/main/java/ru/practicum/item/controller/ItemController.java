@@ -1,8 +1,11 @@
-package ru.practicum.item;
+package ru.practicum.item.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import ru.practicum.user.UserService;
+import ru.practicum.item.service.ItemService;
+import ru.practicum.item.model.ItemRequestDto;
+import ru.practicum.item.model.ItemResponseDto;
 
 import java.util.List;
 
@@ -11,7 +14,6 @@ import java.util.List;
 @RequestMapping("/items")
 public class ItemController {
     private final ItemService itemService;
-
 
     @GetMapping
     public List<ItemResponseDto> findAllItemsByUser(@RequestHeader("X-Sharer-User-Id") Long ownerId) {
@@ -24,14 +26,16 @@ public class ItemController {
     }
 
     @PostMapping
-    public ItemResponseDto createNewItem(@RequestBody ItemRequestDto dto,
+    public ItemResponseDto createNewItem(@Validated(ItemRequestDto.OnCreate.class)
+                                         @RequestBody ItemRequestDto dto,
                                          @RequestHeader("X-Sharer-User-Id") Long ownerId) {
 
         return itemService.createItem(dto, ownerId);
     }
 
     @PatchMapping("/{itemId}")
-    public ItemResponseDto updateItem(@RequestBody ItemRequestDto dto,
+    public ItemResponseDto updateItem(@Validated(ItemRequestDto.OnUpdate.class)
+                                      @RequestBody ItemRequestDto dto,
                                       @PathVariable Long itemId,
                                       @RequestHeader("X-Sharer-User-Id") Long ownerId) {
         return itemService.updateItem(dto, itemId, ownerId);

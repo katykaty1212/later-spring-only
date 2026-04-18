@@ -1,10 +1,12 @@
-package ru.practicum.item;
+package ru.practicum.item.model;
 
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
-@Data
+@Setter
+@Getter
 public class ItemResponseDto {
-    private Long itemId;
+    private Long id;
     private String name;
     private String description;
     private Boolean available;

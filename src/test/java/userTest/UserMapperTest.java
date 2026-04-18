@@ -1,13 +1,21 @@
 package userTest;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ru.practicum.user.User;
-import ru.practicum.user.UserDto;
-import ru.practicum.user.UserMapper;
+import org.mapstruct.factory.Mappers;
+import ru.practicum.user.mapper.UserMapperMapstruct;
+import ru.practicum.user.model.User;
+import ru.practicum.user.model.UserDto;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 public class UserMapperTest {
+    private UserMapperMapstruct userMapperMapstruct;
+
+    @BeforeEach
+    void setUp() {
+        userMapperMapstruct = Mappers.getMapper(UserMapperMapstruct.class);
+    }
 
     @Test
     void mapToDtoShouldCopyFieldsWhenUserIsValid() {
@@ -16,7 +24,7 @@ public class UserMapperTest {
         user.setName("Вася");
         user.setEmail("vasya@ya.ru");
 
-        UserDto dto = UserMapper.mapToDto(user);
+        UserDto dto = userMapperMapstruct.mapToDto(user);
 
         assertNotNull(dto);
         assertEquals(user.getName(), dto.getName());
@@ -29,7 +37,7 @@ public class UserMapperTest {
         dto.setName("Вася");
         dto.setEmail("vasya@ya.ru");
 
-        User user = UserMapper.mapToUser(dto);
+        User user = userMapperMapstruct.mapToUser(dto);
 
         assertNotNull(dto);
         assertEquals(dto.getName(), user.getName());
@@ -48,7 +56,7 @@ public class UserMapperTest {
         user.setName("Вася");
         user.setEmail("vasya@ya.ru");
 
-        UserMapper.updateUserFromDto(user, dto);
+        userMapperMapstruct.updateUserFromDto(dto, user);
 
         assertEquals("Петя", user.getName());
         assertEquals("petya@ya.ru", user.getEmail());

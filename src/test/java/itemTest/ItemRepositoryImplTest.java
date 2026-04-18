@@ -2,9 +2,9 @@ package itemTest;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ru.practicum.item.Item;
-import ru.practicum.item.ItemRepositoryImpl;
-import ru.practicum.user.User;
+import ru.practicum.item.model.Item;
+import ru.practicum.item.repository.ItemRepositoryImpl;
+import ru.practicum.user.model.User;
 
 import java.util.List;
 import java.util.Optional;
@@ -59,28 +59,28 @@ public class ItemRepositoryImplTest {
 
         Item saved = itemRepository.saveItem(newItem);
 
-        assertNotNull(saved.getItemId());
-        assertEquals(3L, saved.getItemId());
+        assertNotNull(saved.getId());
+        assertEquals(3L, saved.getId());
         assertEquals("Молоток", saved.getName());
     }
 
     @Test
     void shouldUpdateExistingItem() {
-        Item toUpdate = itemRepository.findById(item1.getItemId()).get();
+        Item toUpdate = itemRepository.findById(item1.getId()).get();
         toUpdate.setName("Дрель Ударная");
         toUpdate.setAvailable(false);
 
         itemRepository.saveItem(toUpdate);
 
-        Item updated = itemRepository.findById(item1.getItemId()).get();
+        Item updated = itemRepository.findById(item1.getId()).get();
         assertEquals("Дрель Ударная", updated.getName());
         assertFalse(updated.getAvailable());
-        assertEquals(item1.getItemId(), updated.getItemId());
+        assertEquals(item1.getId(), updated.getId());
     }
 
     @Test
     void shouldFindItemById() {
-        Optional<Item> found = itemRepository.findById(item1.getItemId());
+        Optional<Item> found = itemRepository.findById(item1.getId());
 
         assertTrue(found.isPresent());
         assertEquals(item1.getName(), found.get().getName());

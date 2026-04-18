@@ -1,4 +1,7 @@
-package ru.practicum.user;
+package ru.practicum.user.service;
+
+import ru.practicum.user.model.User;
+import ru.practicum.user.model.UserDto;
 
 import java.util.List;
 

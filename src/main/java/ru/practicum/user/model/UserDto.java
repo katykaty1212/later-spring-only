@@ -3,9 +3,11 @@ package ru.practicum.user.model;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 
-@Data
+@Getter
+@Setter
 public class UserDto {
     @NotBlank(groups = OnCreate.class, message = "Имя не может быть пустым")
     @Size(min = 1, max = 100, groups = {OnCreate.class, OnUpdate.class},
@@ -18,6 +20,8 @@ public class UserDto {
     @Size(max = 255, groups = {OnCreate.class, OnUpdate.class},
             message = "Email должен быть не более 255 символов")
     private String email;
+
+    private String registrationDate;
 
     public interface OnCreate {}
 

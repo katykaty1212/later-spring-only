@@ -58,6 +58,6 @@ class UserServiceImpl implements UserService {
 
     @Override
     public void deleteUser(Long userId) {
-        repository.deleteUser(userId);
+        repository.deleteById(userId);
     }
 }

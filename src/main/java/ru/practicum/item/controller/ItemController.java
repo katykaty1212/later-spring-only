@@ -21,7 +21,7 @@ public class ItemController {
     }
 
     @GetMapping("/{itemId}")
-    public ItemResponseDto findItemBiId(@PathVariable Long itemId) {
+    public ItemResponseDto findItemById(@PathVariable Long itemId) {
         return itemService.findItemById(itemId);
     }
 

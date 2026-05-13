@@ -23,7 +23,7 @@ public class ItemServiceImpl implements ItemService {
 
     @Override
     public List<ItemResponseDto> findAllItemsByUser(Long ownerId) {
-        return itemRepository.findAllItemsByUser(ownerId).stream()
+        return itemRepository.findAllByOwnerId(ownerId).stream()
                 .map(itemMapperMapstruct::mapToDto)
                 .toList();
     }
@@ -65,7 +65,7 @@ public class ItemServiceImpl implements ItemService {
             throw new AccessDeniedException("Удалять можно только свои вещи");
         }
 
-        itemRepository.deleteItem(itemId);
+        itemRepository.deleteById(itemId);
     }
 
     @Override
@@ -75,7 +75,7 @@ public class ItemServiceImpl implements ItemService {
                 .toList();
     }
 
-    private Item saveItem(Item item) {
-        return itemRepository.saveItem(item);
+    private void saveItem(Item item) {
+        itemRepository.save(item);
     }
 }

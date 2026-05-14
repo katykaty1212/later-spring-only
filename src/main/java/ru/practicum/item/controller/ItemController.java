@@ -3,6 +3,7 @@ package ru.practicum.item.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import ru.practicum.item.comments.model.CommentDto;
 import ru.practicum.item.service.ItemService;
 import ru.practicum.item.model.ItemRequestDto;
 import ru.practicum.item.model.ItemResponseDto;
@@ -50,5 +51,12 @@ public class ItemController {
     @GetMapping("/search")
     public List<ItemResponseDto> searchItems(@RequestParam String text) {
         return itemService.searchItems(text);
+    }
+
+    @PostMapping("/{itemId}/comment")
+    public CommentDto addComment(@PathVariable Long itemId,
+                                 @RequestHeader("X-Sharer-User-Id") Long userId,
+                                 @RequestBody String text) {
+        return itemService.addComment(itemId, userId, text);
     }
 }

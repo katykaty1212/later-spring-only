@@ -3,10 +3,7 @@ package ru.practicum.booking.service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import ru.practicum.booking.mapper.BookingMapper;
-import ru.practicum.booking.model.Booking;
-import ru.practicum.booking.model.BookingRequestDto;
-import ru.practicum.booking.model.BookingResponseDto;
-import ru.practicum.booking.model.BookingStatus;
+import ru.practicum.booking.model.*;
 import ru.practicum.booking.repository.BookingRepository;
 import ru.practicum.exception.AccessDeniedException;
 import ru.practicum.exception.NotFoundException;
@@ -39,12 +36,12 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    public List<BookingResponseDto> findAllBookingsByUser(Long userId, String state) {
+    public List<BookingResponseDto> findAllBookingsByUser(Long userId, BookingState state) {
         List<Booking> bookings = bookingRepository.findAllByBookerIdOrderByStartDesc(userId);
         return filterAndMapBookings(bookings, state);
     }
 
-    public List<BookingResponseDto> getOwnerBookings(Long ownerId, String state) {
+    public List<BookingResponseDto> getOwnerBookings(Long ownerId, BookingState state) {
         List<Booking> bookings = bookingRepository.findAllByOwnerIdOrderByStartDesc(ownerId);
         return filterAndMapBookings(bookings, state);
     }
@@ -77,7 +74,7 @@ public class BookingServiceImpl implements BookingService {
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new NotFoundException("Бронь не найдена."));
 
-        if (!booking.getItem().getOwner().getId().equals(ownerId)){
+        if (!booking.getItem().getOwner().getId().equals(ownerId)) {
             throw new AccessDeniedException("Статус может менять только владелец вещи.");
         }
 
@@ -90,18 +87,21 @@ public class BookingServiceImpl implements BookingService {
         return bookingMapper.toDto(booking);
     }
 
-    private List<BookingResponseDto> filterAndMapBookings(List<Booking> bookings, String state) {
+    private List<BookingResponseDto> filterAndMapBookings(List<Booking> bookings, BookingState state) {
         LocalDateTime now = LocalDateTime.now();
 
         List<Booking> filtered = switch (state) {
-            case "CURRENT" -> bookings.stream()
-                    .filter(b -> b.getStart().isBefore(now)
-                            && b.getEnd().isAfter(now)).toList();
-            case "PAST" -> bookings.stream().filter(b -> b.getEnd().isBefore(now)).toList();
-            case "FUTURE" -> bookings.stream().filter(b -> b.getStart().isAfter(now)).toList();
-            case "WAITING" -> bookings.stream().filter(b -> b.getStatus() == BookingStatus.WAITING).toList();
-            case "REJECTED" -> bookings.stream().filter(b -> b.getStatus() == BookingStatus.REJECTED).toList();
-            default -> bookings;
+            case CURRENT -> bookings.stream()
+                    .filter(b -> b.getStart().isBefore(now) && b.getEnd().isAfter(now)).toList();
+            case PAST -> bookings.stream()
+                    .filter(b -> b.getEnd().isBefore(now)).toList();
+            case FUTURE -> bookings.stream()
+                    .filter(b -> b.getStart().isAfter(now)).toList();
+            case WAITING -> bookings.stream()
+                    .filter(b -> b.getStatus() == BookingStatus.WAITING).toList();
+            case REJECTED -> bookings.stream()
+                    .filter(b -> b.getStatus() == BookingStatus.REJECTED).toList();
+            case ALL -> bookings;
         };
 
         return filtered.stream().map(bookingMapper::toDto).toList();

@@ -28,5 +28,4 @@ public interface ItemNoteMapper {
 
         return formatter.format(instant);
     }
-
 }

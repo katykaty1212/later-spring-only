@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import ru.practicum.booking.model.BookingRequestDto;
 import ru.practicum.booking.model.BookingResponseDto;
+import ru.practicum.booking.model.BookingState;
 import ru.practicum.booking.service.BookingService;
 
 import java.util.List;
@@ -22,13 +23,13 @@ public class BookingController {
 
     @GetMapping
     public List<BookingResponseDto> findAllBookingsByUser(@RequestHeader("X-Sharer-User-Id") Long userId,
-                                                          @RequestParam(defaultValue = "ALL") String state) {
+                                                          @RequestParam(defaultValue = "ALL") BookingState state) {
         return bookingService.findAllBookingsByUser(userId, state);
     }
 
     @GetMapping("/owner")
     public List<BookingResponseDto> getOwnerBookings(@RequestHeader("X-Sharer-User-Id") Long ownerId,
-                                                     @RequestParam(defaultValue = "ALL") String state) {
+                                                     @RequestParam(defaultValue = "ALL") BookingState state) {
         return bookingService.getOwnerBookings(ownerId, state);
     }
 

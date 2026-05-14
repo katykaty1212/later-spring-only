@@ -2,16 +2,24 @@ package ru.practicum.item.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import ru.practicum.booking.mapper.BookingMapper;
+import ru.practicum.booking.repository.BookingRepository;
 import ru.practicum.exception.AccessDeniedException;
 import ru.practicum.exception.NotFoundException;
+import ru.practicum.item.comments.mapper.CommentMapper;
+import ru.practicum.item.comments.model.CommentDto;
+import ru.practicum.item.comments.repository.CommentRepository;
 import ru.practicum.item.mapper.ItemMapperMapstruct;
 import ru.practicum.item.model.Item;
+import ru.practicum.item.comments.model.Comment;
 import ru.practicum.item.model.ItemRequestDto;
 import ru.practicum.item.model.ItemResponseDto;
 import ru.practicum.item.repository.ItemRepository;
 import ru.practicum.user.model.User;
 import ru.practicum.user.service.UserService;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -20,18 +28,24 @@ public class ItemServiceImpl implements ItemService {
     private final ItemRepository itemRepository;
     private final UserService userService;
     private final ItemMapperMapstruct itemMapperMapstruct;
+    private final BookingRepository bookingRepository;
+    private final BookingMapper bookingMapper;
+    private final CommentRepository commentRepository;
+    private final CommentMapper commentMapper;
 
     @Override
     public List<ItemResponseDto> findAllItemsByUser(Long ownerId) {
         return itemRepository.findAllByOwnerId(ownerId).stream()
-                .map(itemMapperMapstruct::mapToDto)
+                .map(this::loadBookingAndComments)
                 .toList();
     }
 
     @Override
     public ItemResponseDto findItemById(Long itemId) {
-        return itemRepository.findById(itemId).map(itemMapperMapstruct::mapToDto)
+        Item item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new NotFoundException("Вещь с ID" + itemId + "не найдена."));
+
+        return loadBookingAndComments(item);
     }
 
     @Override
@@ -75,7 +89,47 @@ public class ItemServiceImpl implements ItemService {
                 .toList();
     }
 
+    @Override
+    @Transactional
+    public CommentDto addComment(Long itemId, Long userId, String text) {
+        Item item = itemRepository.findById(itemId)
+                .orElseThrow(() -> new NotFoundException("Вещь с ID " + itemId + " не найдена."));
+
+        User author = userService.findUserEntityById(userId);
+
+        bookingRepository.findFirstByItemIdAndBookerIdAndEndBefore(itemId, userId, LocalDateTime.now())
+                .orElseThrow(() -> new IllegalArgumentException("Пользователь не брал эту вещь в аренду"));
+
+        Comment comment = new Comment();
+        comment.setText(text);
+        comment.setItem(item);
+        comment.setAuthor(author);
+
+        commentRepository.save(comment);
+        return commentMapper.toDto(comment);
+    }
+
     private void saveItem(Item item) {
         itemRepository.save(item);
+    }
+
+    private ItemResponseDto loadBookingAndComments(Item item) {
+        LocalDateTime now = LocalDateTime.now();
+        ItemResponseDto dto = itemMapperMapstruct.mapToDto(item);
+
+        bookingRepository.findFirstByItemIdAndEndBeforeOrderByEndDesc(item.getId(), now)
+                .ifPresent(booking -> dto.setLastBooking(bookingMapper.toDto(booking)));
+
+        bookingRepository.findFirstByItemIdAndStartAfterOrderByStartAsc(item.getId(), now)
+                .ifPresent(booking -> dto.setNextBooking(bookingMapper.toDto(booking)));
+
+        dto.setComments(
+                commentRepository.findAllByItemId(item.getId())
+                        .stream()
+                        .map(commentMapper::toDto)
+                        .toList()
+        );
+
+        return dto;
     }
 }

@@ -13,7 +13,7 @@ import java.util.List;
 @RequestMapping("/bookings")
 @RequiredArgsConstructor
 public class BookingController {
-    BookingService bookingService;
+    private final BookingService bookingService;
 
     @GetMapping("/{bookingId}")
     public BookingResponseDto findBookingById(@PathVariable Long bookingId,

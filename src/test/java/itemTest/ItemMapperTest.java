@@ -19,7 +19,7 @@ public class ItemMapperTest {
     private ItemMapperMapstruct itemMapperMapstruct;  // ← Поле
 
     @BeforeEach
-    void setUp() {
+    public void setUp() {
         itemMapperMapstruct = Mappers.getMapper(ItemMapperMapstruct.class);
 
         owner = new User();
@@ -41,7 +41,7 @@ public class ItemMapperTest {
     }
 
     @Test
-    void shouldCreateItemFromDtoAndOwner() {
+    public void shouldCreateItemFromDtoAndOwner() {
         Item item = itemMapperMapstruct.mapToItem(dto, owner);
 
         assertNotNull(item);
@@ -53,7 +53,7 @@ public class ItemMapperTest {
     }
 
     @Test
-    void shouldCreateDtoFromItem() {
+    public void shouldCreateDtoFromItem() {
         ItemResponseDto dto = itemMapperMapstruct.mapToDto(item);
 
         assertNotNull(dto);
@@ -65,7 +65,7 @@ public class ItemMapperTest {
     }
 
     @Test
-    void shouldUpdateItemFromDto() {
+    public void shouldUpdateItemFromDto() {
         itemMapperMapstruct.updateItemFromDto(dto, item);
 
         assertEquals(1L, item.getId());

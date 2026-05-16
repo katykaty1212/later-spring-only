@@ -19,5 +19,5 @@ public interface ItemNoteRepository extends JpaRepository<ItemNote, Long> {
             "AND ?2 MEMBER OF i.tags")
     List<ItemNote> findAllByUserIdAndItemTag(Long userId, String tag);
 
-    Page<ItemNote> findAllByItemOwnerId (Long userId, Pageable pageable);
+    Page<ItemNote> findAllByItemOwnerId(Long userId, Pageable pageable);
 }

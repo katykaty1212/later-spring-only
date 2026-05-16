@@ -67,7 +67,3 @@ CREATE TABLE IF NOT EXISTS bookings (
  CONSTRAINT fk_booking_item FOREIGN KEY (item_id) REFERENCES items(id),
  CONSTRAINT fk_booking_booker FOREIGN KEY (booker_id) REFERENCES users(id)
 );
-
-CREATE TABLE IF NOT EXISTS comments (
-  -- тут поля для отзывов
-);

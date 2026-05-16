@@ -13,12 +13,12 @@ public class UserMapperTest {
     private UserMapperMapstruct userMapperMapstruct;
 
     @BeforeEach
-    void setUp() {
+    public void setUp() {
         userMapperMapstruct = Mappers.getMapper(UserMapperMapstruct.class);
     }
 
     @Test
-    void mapToDtoShouldCopyFieldsWhenUserIsValid() {
+    public void mapToDtoShouldCopyFieldsWhenUserIsValid() {
         User user = new User();
         user.setId(1L);
         user.setName("Вася");
@@ -32,7 +32,7 @@ public class UserMapperTest {
     }
 
     @Test
-    void mapToUserShouldCopyFieldsWhenUserIsValid() {
+    public void mapToUserShouldCopyFieldsWhenUserIsValid() {
         UserDto dto = new UserDto();
         dto.setName("Вася");
         dto.setEmail("vasya@ya.ru");
@@ -46,7 +46,7 @@ public class UserMapperTest {
     }
 
     @Test
-    void updateUserFromDtoTest() {
+    public void updateUserFromDtoTest() {
         UserDto dto = new UserDto();
         dto.setName("Петя");
         dto.setEmail("petya@ya.ru");

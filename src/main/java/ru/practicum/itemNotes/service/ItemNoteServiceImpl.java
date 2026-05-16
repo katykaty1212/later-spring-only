@@ -17,9 +17,9 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class ItemNoteServiceImpl implements ItemNoteService{
-    private ItemNoteRepository itemNoteRepository;
-    private ItemNoteMapper itemNoteMapper;
-    private ItemRepository itemRepository;
+    private final ItemNoteRepository itemNoteRepository;
+    private final ItemNoteMapper itemNoteMapper;
+    private final ItemRepository itemRepository;
 
     @Override
     @Transactional

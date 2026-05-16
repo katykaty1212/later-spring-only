@@ -18,10 +18,10 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class BookingServiceImpl implements BookingService {
-    private BookingRepository bookingRepository;
-    private BookingMapper bookingMapper;
-    private UserService userService;
-    private ItemRepository itemRepository;
+    private final BookingRepository bookingRepository;
+    private final BookingMapper bookingMapper;
+    private final UserService userService;
+    private final ItemRepository itemRepository;
 
     @Override
     public BookingResponseDto findBookingById(Long bookingId, Long userId) {
